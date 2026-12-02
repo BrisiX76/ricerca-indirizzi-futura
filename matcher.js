@@ -31,7 +31,13 @@
   }
 
   function normName(name) {
-    var n = expandSaints(norm(name)).replace(/\bMONSIGNOR\b/, "MONSIGNORE");
+    // sigle delle località (Comune di Cortona e altri): vanno espanse PRIMA della regola "S. -> SAN"
+    var n0 = norm(name).replace(/\bC\.S\.\s*/g, "CASE SPARSE ")
+      .replace(/\bC\.A\.\s*/g, "CENTRO ABITATO ")
+      .replace(/\bN\.A\.\s*/g, "NUCLEO ABITATO ")
+      .replace(/\s*\(\s*/g, " - ").replace(/\s*\)\s*/g, " ")
+      .replace(/\s+/g, " ").trim();
+    var n = expandSaints(n0).replace(/\bMONSIGNOR\b/, "MONSIGNORE");
     n = n.replace(/^LOC\.? /, "LOCALITA ");
     n = n.replace(/^P\.?ZZA /, "PIAZZA ");
     n = n.replace(/^V\.? /, "VIA ");
@@ -40,7 +46,7 @@
   }
 
   var CITY_RE = /^(.*\S)\s*[-,]\s*([A-Z][A-Z ']+)$/;
-  var ADDR_RE = /^(.*?[A-Z])\s+(\d+)(?:\s*[\/ ]\s*([A-Z]|\d+))?(?:\s+(?:\d+|[A-Z]))*$/;
+  var ADDR_RE = /^(.*?[A-Z)])\s+(\d+)(?:\s*[\/ ]\s*([A-Z]|\d+))?(?:\s+(?:\d+|[A-Z]))*$/;
   var NOTE_CIVICO_RE = /CIVICO\s*:?\s*N?\.?\s*(\d+)(?:\s*\/\s*([A-Z]|\d+)(?![A-Za-z]))?/i;
   var PHONE_RE = /\+?\d[\d ]{7,}\d/g;
 
@@ -99,6 +105,19 @@
       for (var t = 0; t < tries.length; t++) {
         var hit = idx[names[i] + "|" + civ + "|" + tries[t][0]];
         if (hit) return { hit: hit, found: names[i], note: tries[t][1] };
+      }
+    }
+    // "CASE SPARSE LOCALITA" nell'indirizzo, "CASE SPARSE COMUNE - LOCALITA" nell'indice
+    var pm = /^(CASE SPARSE|CENTRO ABITATO|NUCLEO ABITATO) (.+)$/.exec(name);
+    if (pm) {
+      var suffix = " - " + pm[2];
+      var ks = Object.keys(idx);
+      for (var j = 0; j < ks.length; j++) {
+        var parts = ks[j].split("|");
+        if (parts[1] === civ && (parts[2] === esp || parts[2] === "") &&
+            parts[0].indexOf(pm[1] + " ") === 0 && parts[0].slice(-suffix.length) === suffix) {
+          return { hit: idx[ks[j]], found: parts[0], note: "" };
+        }
       }
     }
     var fb = initialFallback(idx, name, civ, esp);
