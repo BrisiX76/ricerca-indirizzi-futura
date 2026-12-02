@@ -35,6 +35,7 @@
     var n0 = norm(name).replace(/\bC\.S\.\s*/g, "CASE SPARSE ")
       .replace(/\bC\.A\.\s*/g, "CENTRO ABITATO ")
       .replace(/\bN\.A\.\s*/g, "NUCLEO ABITATO ")
+      .replace(/\bGIOACCHINO\b/g, "GIOVACCHINO") // refuso presente nell'indirizzario ANNCSU di Arezzo
       .replace(/\s*\(\s*/g, " - ").replace(/\s*\)\s*/g, " ")
       .replace(/\s+/g, " ").trim();
     var n = expandSaints(n0).replace(/\bMONSIGNOR\b/, "MONSIGNORE");
@@ -119,6 +120,21 @@
           return { hit: idx[ks[j]], found: parts[0], note: "" };
         }
       }
+    }
+    // "VIA LEOPARDI 2" -> "VIA GIACOMO LEOPARDI 2": nome di battesimo mancante, solo se la via è unica nel comune
+    var pv = /^(VIA|VIALE|PIAZZA|LARGO) ([^ ]+(?: [^ ]+)*)$/.exec(name);
+    if (pv) {
+      var tgt = pv[2], kv = Object.keys(idx), cand = {};
+      for (var q = 0; q < kv.length; q++) {
+        var pt = kv[q].split("|");
+        if (pt[1] !== civ || (pt[2] !== esp && pt[2] !== "")) continue;
+        var od = pt[0], pre2 = pv[1] + " ";
+        if (od.indexOf(pre2) !== 0 || od.length <= pre2.length + tgt.length + 1) continue;
+        var mid = od.slice(pre2.length, od.length - tgt.length - 1);
+        if (od.slice(-(tgt.length + 1)) === " " + tgt && /^[^ ]+$/.test(mid)) cand[od] = kv[q];
+      }
+      var ods = Object.keys(cand);
+      if (ods.length === 1) return { hit: idx[cand[ods[0]]], found: ods[0], note: "via completata dall'indirizzario" };
     }
     var fb = initialFallback(idx, name, civ, esp);
     if (fb) return { hit: fb, found: name, note: "" };
