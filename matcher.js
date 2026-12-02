@@ -239,7 +239,7 @@
         var found = lookup(idx, name, civ, esp);
         if (found) {
           lat = found.hit[0]; lon = found.hit[1];
-          if (found.note) { flag = "sì"; why.push("esponente non in indirizzario"); }
+          if (found.note && found.note.indexOf("civico base") !== -1) { flag = "sì"; why.push("esponente non in indirizzario"); }
           addrOut = streetLabel(name, civ, esp, r.addr, true);
         } else {
           flag = "sì";
