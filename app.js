@@ -104,14 +104,26 @@
         return -1;
       }
       var ci = { case: col("case"), sogg: col("soggetto"), addr: col("indirizzo"), note: col("note") };
-      if (ci.addr === -1) throw new Error("colonna Indirizzo non trovata nell'intestazione");
+      // layout alternativo: Strada / Civ. / Comune / Utenza (senza colonna Indirizzo né Case SAP)
+      var perStrada = false;
+      if (ci.addr === -1 && col("strada") !== -1) {
+        perStrada = true;
+        ci.strada = col("strada"); ci.civ = col("civ"); ci.comune = col("comune");
+        if (ci.sogg === -1) ci.sogg = col("utenza");
+      }
+      if (ci.addr === -1 && !perStrada) throw new Error("colonna Indirizzo non trovata nell'intestazione");
       var out = [], visti = {};
       duplicatiRimossi = 0;
       for (var r = 1; r < righe.length; r++) {
         var row = righe[r];
         if (!row.some(function (c) { return String(c).trim() !== ""; })) continue;
         function g(i) { return i === -1 || i === undefined ? "" : String(row[i] === undefined ? "" : row[i]).trim(); }
-        var item = { case: g(ci.case), sogg: g(ci.sogg), addr: g(ci.addr), note: g(ci.note) };
+        var addr = g(ci.addr);
+        if (perStrada) {
+          var c = g(ci.civ), m = g(ci.comune);
+          addr = g(ci.strada) + (c ? " " + c : "") + (m ? " - " + m : "");
+        }
+        var item = { case: g(ci.case), sogg: g(ci.sogg), addr: addr, note: g(ci.note) };
         if (item.case && visti[item.case]) { duplicatiRimossi++; continue; }
         if (item.case) visti[item.case] = true;
         out.push(item);
