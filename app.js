@@ -168,6 +168,22 @@
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet), "Spoke");
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(rep), "Da controllare");
+
+    // foglio di verifica: coordinate come testo "lat, lon" da incollare in Maps, più link cliccabile
+    var ver = [["Address Line 1", "case_sap", "coordinate (incolla in Maps)", "apri su Maps", "esito (OK/NO)"]];
+    res.results.forEach(function (r) {
+      var ok = r.lat !== "" && r.lon !== "";
+      ver.push([r.addr, r.case, ok ? String(r.lat) + ", " + String(r.lon) : "", ok ? "apri su Maps" : "", ""]);
+    });
+    var wsV = XLSX.utils.aoa_to_sheet(ver);
+    res.results.forEach(function (r, i) {
+      if (r.lat === "" || r.lon === "") return;
+      var cell = wsV["D" + (i + 2)];
+      if (cell) cell.l = { Target: "https://www.google.com/maps?q=" + r.lat + "," + r.lon, Tooltip: "apri su Maps" };
+    });
+    wsV["!cols"] = [{ wch: 46 }, { wch: 12 }, { wch: 26 }, { wch: 16 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, wsV, "Verifica Maps");
+
     XLSX.writeFile(wb, "spoke_" + comune + ".xlsx");
   }
 
