@@ -155,9 +155,16 @@
     tbody.innerHTML = "";
     res.report.forEach(function (r) {
       var tr = document.createElement("tr");
-      [r.riga, r.case, r.sogg, r.addr, r.note, r.motivo].forEach(function (v) {
+      [r.riga, r.case, r.sogg, r.addr, r.note, r.motivo].forEach(function (v, idx) {
         var td = document.createElement("td");
         td.textContent = v;
+        if (idx === 3 && r.query) {
+          // sotto l'indirizzo: la stringa da cercare su Maps
+          var q = document.createElement("div");
+          q.className = "maps-q";
+          q.textContent = "cerca su Maps: " + r.query;
+          td.appendChild(q);
+        }
         tr.appendChild(td);
       });
       var q = res.results.filter(function (x) { return x.riga === r.riga; })[0];
@@ -225,8 +232,8 @@
         r.lon === "" ? "" : Number(r.lon)
       ]);
     });
-    var rep = [["Riga", "Case SAP", "Soggetto", "Indirizzo", "Nota", "Motivo"]];
-    res.report.forEach(function (r) { rep.push([r.riga, r.case, r.sogg, r.addr, r.note, r.motivo]); });
+    var rep = [["Riga", "Case SAP", "Soggetto", "Indirizzo", "Cerca su Maps", "Nota", "Motivo"]];
+    res.report.forEach(function (r) { rep.push([r.riga, r.case, r.sogg, r.addr, r.query || "", r.note, r.motivo]); });
 
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet), "Spoke");

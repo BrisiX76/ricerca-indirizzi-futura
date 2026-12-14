@@ -30,6 +30,14 @@
     return n.replace(/\bS\. ?/g, "SAN ");
   }
 
+  // Stringa da incollare in Maps: senza sigle né prefissi di località, con il comune
+  function mapsQuery(a) {
+    var s = String(a || "").replace(/\s+/g, " ").trim();
+    s = s.replace(/^(CASE SPARSE|CENTRO ABITATO|NUCLEO ABITATO|LOCALITA'?|LOC\.?)\s+/i, "");
+    s = s.replace(/\s+-\s+/g, " ").replace(/[()]/g, " ").replace(/\/([A-Z0-9]+)/gi, " $1");
+    return s.replace(/\s+/g, " ").replace(/\s+,/g, ",").trim();
+  }
+
   function normName(name) {
     // sigle delle località (Comune di Cortona e altri): vanno espanse PRIMA della regola "S. -> SAN"
     var n0 = norm(name).replace(/\bC\.S\.\s*/g, "CASE SPARSE ")
@@ -255,7 +263,7 @@
         lat: lat, lon: lon
       });
       if (flag === "sì" || why.length) {
-        report.push({ riga: n, case: r.case, sogg: r.sogg, addr: addrOut, note: r.note || "", motivo: why.join("; ") }); // indirizzo effettivamente usato (civico della nota incluso)
+        report.push({ riga: n, case: r.case, sogg: r.sogg, addr: addrOut, note: r.note || "", query: mapsQuery(addrOut), motivo: why.join("; ") }); // indirizzo effettivamente usato (civico della nota incluso)
       }
     });
     return { results: results, report: report };
@@ -263,6 +271,7 @@
 
   return {
     OUT_HEADER: OUT_HEADER,
+    mapsQuery: mapsQuery,
     norm: norm,
     parseAddress: parseAddress,
     lookup: lookup,
