@@ -230,6 +230,8 @@
       } else {
         var name = parsed.name, civ = parsed.civ, esp = parsed.esp;
         var mn = NOTE_CIVICO_RE.exec(r.note || "");
+        // "fronte civico 1 WATER": il numero è la quantità di un materiale (parola in maiuscolo dopo), non un civico
+        if (mn && /^\s+[A-Z]{3,}/.test((r.note || "").slice(mn.index + mn[0].length))) mn = null;
         if (mn) {
           var civN = mn[1], espN = norm(mn[2] || "");
           // civico preso dalla nota: è corretto per regola, non va verificato
