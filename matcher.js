@@ -253,7 +253,7 @@
         lat: lat, lon: lon
       });
       if (flag === "sì" || why.length) {
-        report.push({ riga: n, case: r.case, sogg: r.sogg, addr: r.addr, motivo: why.join("; ") });
+        report.push({ riga: n, case: r.case, sogg: r.sogg, addr: r.addr, note: r.note || "", motivo: why.join("; ") });
       }
     });
     return { results: results, report: report };

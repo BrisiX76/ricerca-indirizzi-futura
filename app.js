@@ -155,7 +155,7 @@
     tbody.innerHTML = "";
     res.report.forEach(function (r) {
       var tr = document.createElement("tr");
-      [r.riga, r.case, r.sogg, r.addr, r.motivo].forEach(function (v) {
+      [r.riga, r.case, r.sogg, r.addr, r.note, r.motivo].forEach(function (v) {
         var td = document.createElement("td");
         td.textContent = v;
         tr.appendChild(td);
@@ -225,8 +225,8 @@
         r.lon === "" ? "" : Number(r.lon)
       ]);
     });
-    var rep = [["Riga", "Case SAP", "Soggetto", "Indirizzo", "Motivo"]];
-    res.report.forEach(function (r) { rep.push([r.riga, r.case, r.sogg, r.addr, r.motivo]); });
+    var rep = [["Riga", "Case SAP", "Soggetto", "Indirizzo", "Nota", "Motivo"]];
+    res.report.forEach(function (r) { rep.push([r.riga, r.case, r.sogg, r.addr, r.note, r.motivo]); });
 
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(sheet), "Spoke");
