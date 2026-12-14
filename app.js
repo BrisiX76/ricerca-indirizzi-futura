@@ -84,7 +84,8 @@
 
   // Accetta solo "lat,lon" (o "lat lon") con il punto decimale, come le dà il SIT: 43.459457,11.863676
   function parseCoordSIT(s) {
-    var t = String(s || "").trim();
+    // spazi invisibili (no-break, stretti) copiati dal sito: li normalizzo
+    var t = String(s || "").replace(/[\s\u00a0\u202f\u2009\u200b]+/g, " ").trim();
     var m = /^(-?\d{1,2}\.\d+)\s*[,;]?\s*(-?\d{1,2}\.\d+)$/.exec(t);
     if (!m) return null;
     var la = parseFloat(m[1]), lo = parseFloat(m[2]);
@@ -166,6 +167,10 @@
         inp.type = "text";
         inp.placeholder = "43.459457,11.863676";
         inp.className = "coord-in";
+        // applico subito quando il testo è valido (incolla o digitazione), senza attendere di uscire dal campo
+        inp.addEventListener("input", function () {
+          if (parseCoordSIT(inp.value)) applicaCoordinate(q, r, inp);
+        });
         inp.addEventListener("change", function () { applicaCoordinate(q, r, inp); });
         tdC.appendChild(inp);
       } else if (q) {
