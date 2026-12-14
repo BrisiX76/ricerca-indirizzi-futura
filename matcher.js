@@ -253,7 +253,7 @@
         lat: lat, lon: lon
       });
       if (flag === "sì" || why.length) {
-        report.push({ riga: n, case: r.case, sogg: r.sogg, addr: r.addr, note: r.note || "", motivo: why.join("; ") });
+        report.push({ riga: n, case: r.case, sogg: r.sogg, addr: addrOut, note: r.note || "", motivo: why.join("; ") }); // indirizzo effettivamente usato (civico della nota incluso)
       }
     });
     return { results: results, report: report };
