@@ -173,6 +173,26 @@
         });
         inp.addEventListener("change", function () { applicaCoordinate(q, r, inp); });
         tdC.appendChild(inp);
+        // pulsante che legge gli appunti e applica subito: più comodo che incollare nel campo
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = "Incolla";
+        btn.className = "coord-btn";
+        btn.addEventListener("click", function () {
+          if (!navigator.clipboard || !navigator.clipboard.readText) {
+            inp.title = "Il browser non permette di leggere gli appunti: incolla nel campo con Ctrl+V";
+            inp.focus();
+            return;
+          }
+          navigator.clipboard.readText().then(function (t) {
+            inp.value = t;
+            applicaCoordinate(q, r, inp);
+          }, function () {
+            inp.title = "Permesso negato per gli appunti: incolla nel campo con Ctrl+V";
+            inp.focus();
+          });
+        });
+        tdC.appendChild(btn);
       } else if (q) {
         tdC.textContent = q.lat + ", " + q.lon;
       }

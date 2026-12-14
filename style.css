@@ -57,3 +57,4 @@ th { background: var(--sfondo); color: var(--blu); }
 /* coordinate inserite a mano dalla tabella "da controllare" */
 input.coord-in { width: 100%; min-width: 180px; padding: 4px 6px; font: inherit; border: 1px solid #2f4a5a; border-radius: 3px; }
 input.coord-in.errore { border-color: #c0392b; background: #fdecea; }
+button.coord-btn { margin-left: 6px; padding: 4px 10px; border: 0; border-radius: 3px; background: #20c830; color: #fff; cursor: pointer; }
