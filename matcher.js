@@ -248,7 +248,7 @@
         }
       }
       results.push({
-        addr: addrOut, sogg: r.sogg, case: r.case,
+        riga: n, addr: addrOut, sogg: r.sogg, case: r.case,
         mat: nota.mat, istr: nota.istr, tel: nota.tel, flag: flag,
         lat: lat, lon: lon
       });

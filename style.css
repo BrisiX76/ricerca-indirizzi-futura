@@ -53,3 +53,7 @@ th { background: var(--sfondo); color: var(--blu); }
   .top { flex-direction: column; align-items: flex-start; }
   .logo { height: 44px; }
 }
+
+/* coordinate inserite a mano dalla tabella "da controllare" */
+input.coord-in { width: 100%; min-width: 180px; padding: 4px 6px; font: inherit; border: 1px solid #2f4a5a; border-radius: 3px; }
+input.coord-in.errore { border-color: #c0392b; background: #fdecea; }

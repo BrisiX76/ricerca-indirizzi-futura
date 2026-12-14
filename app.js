@@ -80,6 +80,17 @@
   // Più file (anche più zip): si uniscono, con l'intestazione presa dal primo.
   // I ritiri con lo stesso Case SAP compaiono una volta sola.
   var duplicatiRimossi = 0;
+  var ultimo = { comune: "", res: null }; // ultimo risultato, per ridisegnare la tabella dopo un inserimento manuale
+
+  // Accetta solo "lat,lon" (o "lat lon") con il punto decimale, come le dà il SIT: 43.459457,11.863676
+  function parseCoordSIT(s) {
+    var t = String(s || "").trim();
+    var m = /^(-?\d{1,2}\.\d+)\s*[,;]?\s*(-?\d{1,2}\.\d+)$/.exec(t);
+    if (!m) return null;
+    var la = parseFloat(m[1]), lo = parseFloat(m[2]);
+    if (la < 35 || la > 48 || lo < 6 || lo > 19) return null; // fuori Italia: probabilmente lon e lat invertite
+    return { lat: m[1], lon: m[2] };
+  }
   function leggiListe(files) {
     return Promise.all(Array.prototype.map.call(files, apriFile)).then(function (liste) {
       var unite = [];
@@ -139,6 +150,7 @@
       (duplicatiRimossi ? " · duplicati rimossi: " + duplicatiRimossi : "") +
       " · con coordinate: " + conCoord + " · da controllare: " + res.report.length;
 
+    ultimo = { comune: comune, res: res };
     tbody.innerHTML = "";
     res.report.forEach(function (r) {
       var tr = document.createElement("tr");
@@ -147,10 +159,36 @@
         td.textContent = v;
         tr.appendChild(td);
       });
+      var q = res.results.filter(function (x) { return x.riga === r.riga; })[0];
+      var tdC = document.createElement("td");
+      if (q && q.lat === "") {
+        var inp = document.createElement("input");
+        inp.type = "text";
+        inp.placeholder = "43.459457,11.863676";
+        inp.className = "coord-in";
+        inp.addEventListener("change", function () { applicaCoordinate(q, r, inp); });
+        tdC.appendChild(inp);
+      } else if (q) {
+        tdC.textContent = q.lat + ", " + q.lon;
+      }
+      tr.appendChild(tdC);
       tbody.appendChild(tr);
     });
     box.hidden = false;
     dlBtn.disabled = false;
+  }
+
+  function applicaCoordinate(q, r, inp) {
+    var p = parseCoordSIT(inp.value);
+    if (!p) {
+      inp.classList.add("errore");
+      inp.title = "Formato non riconosciuto: incolla lat,lon con il punto decimale, es. 43.459457,11.863676 (prima la latitudine)";
+      return;
+    }
+    q.lat = p.lat;
+    q.lon = p.lon;
+    r.motivo = "coordinate inserite a mano da SIT";
+    mostraRisultato(ultimo.comune, ultimo.res);
   }
 
   function scaricaXlsx(comune, res) {
