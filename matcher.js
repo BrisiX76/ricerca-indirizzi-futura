@@ -117,6 +117,14 @@
         if (hit) return { hit: hit, found: names[i], note: tries[t][1] };
       }
     }
+    // nome senza prefisso (es. "INDICATORE ZONA A 6"): provo VIA e LOCALITA davanti, con chiave esatta
+    if (!/^(VIA|VIALE|PIAZZA|LARGO|LOCALITA|LOC|STRADA|CASE|CENTRO|NUCLEO)\b/.test(name)) {
+      var pfx = ["VIA ", "LOCALITA "];
+      for (var w = 0; w < pfx.length; w++) {
+        var kx = pfx[w] + name + "|" + civ + "|" + esp;
+        if (idx[kx]) return { hit: idx[kx], found: pfx[w] + name, note: "" };
+      }
+    }
     // "CASE SPARSE LOCALITA" nell'indirizzo, "CASE SPARSE COMUNE - LOCALITA" nell'indice
     var pm = /^(CASE SPARSE|CENTRO ABITATO|NUCLEO ABITATO) (.+)$/.exec(name);
     if (pm) {
