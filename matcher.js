@@ -44,6 +44,7 @@
       .replace(/\bC\.A\.\s*/g, "CENTRO ABITATO ")
       .replace(/\bN\.A\.\s*/g, "NUCLEO ABITATO ")
       .replace(/\bGIOACCHINO\b/g, "GIOVACCHINO") // refuso presente nell'indirizzario ANNCSU di Arezzo
+      .replace(/\bSAN ([AEIOU])/g, "SANT $1") // "San Anastasio" -> "Sant'Anastasio", come nell'indice
       .replace(/\s*\(\s*/g, " - ").replace(/\s*\)\s*/g, " ")
       .replace(/\s+/g, " ").trim();
     var n = expandSaints(n0).replace(/\bMONSIGNOR\b/, "MONSIGNORE");
